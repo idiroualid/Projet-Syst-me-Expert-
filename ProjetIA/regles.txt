@@ -1,0 +1,29 @@
+# Base de règles : aides étudiantes (version simplifiée)
+#
+# Syntaxe d'une règle :   NOM: condition ET condition -> conclusion | explication
+#   - NON devant un fait = négation (ordre 0+)
+#   - [nom] commence un paquet de règles (les paquets sont déclenchés dans l'ordre du fichier)
+#   - les faits qu'aucune règle ne conclut sont demandés à l'utilisateur
+#
+# BUTS : les conclusions à afficher à la fin
+# INCOMPATIBLES : deux faits qui ne peuvent pas être vrais en même temps
+
+BUTS: droit_bourse, repas_reduit, droit_apl, tarif_etudiant, tarif_social
+INCOMPATIBLES: revenus_faibles, revenus_eleves
+
+[profil]
+R1: nationalite_ue -> statut_regulier | Un étudiant européen n'a pas besoin de titre de séjour.
+R2: titre_sejour -> statut_regulier | Un titre de séjour rend la situation régulière.
+R3: etudiant ET moins_de_28_ans ET statut_regulier -> profil_ok | Conditions générales : étudiant, moins de 28 ans, situation régulière.
+
+[bourse]
+R4: profil_ok ET revenus_faibles ET assidu -> droit_bourse | Bourse sur critères sociaux : revenus faibles et assiduité.
+R5: droit_bourse -> repas_reduit | Les boursiers ont un tarif réduit au restaurant universitaire.
+
+[logement]
+R6: profil_ok ET locataire -> droit_apl | Règle générale : un étudiant locataire a droit à l'aide au logement.
+R7: profil_ok ET locataire ET loue_a_parent -> NON droit_apl | Exception : pas d'aide au logement si on loue à un parent.
+
+[transport]
+R8: profil_ok ET prend_transport -> tarif_etudiant | Tarif étudiant dans les transports.
+R9: profil_ok ET prend_transport ET droit_bourse -> tarif_social ET NON tarif_etudiant | Exception : un boursier a le tarif social à la place du tarif étudiant.
